@@ -1,26 +1,150 @@
-@import "tailwindcss";
+@tailwind base;
+@tailwind components;
+@tailwind utilities;
 
-:root {
-  --background: #ffffff;
-  --foreground: #171717;
-}
-
-@theme inline {
-  --color-background: var(--background);
-  --color-foreground: var(--foreground);
-  --font-sans: var(--font-geist-sans);
-  --font-mono: var(--font-geist-mono);
-}
-
-@media (prefers-color-scheme: dark) {
+@layer base {
   :root {
-    --background: #0a0a0a;
-    --foreground: #ededed;
-  }
-}
+    --font-display: "Playfair Display", "Times New Roman", serif;
+    --font-body: "Inter", system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+    --font-mono: "JetBrains Mono", "SFMono-Regular", Menlo, monospace;
 
-body {
-  background: var(--background);
-  color: var(--foreground);
-  font-family: Arial, Helvetica, sans-serif;
+    /* Material Design 3 light scheme */
+    --md-sys-color-primary: 17 74% 44%;
+    --md-sys-color-on-primary: 24 64% 96%;
+    --md-sys-color-primary-container: 23 58% 91%;
+    --md-sys-color-on-primary-container: 18 80% 22%;
+
+    --md-sys-color-secondary: 33 18% 34%;
+    --md-sys-color-on-secondary: 32 53% 94%;
+    --md-sys-color-secondary-container: 32 32% 88%;
+    --md-sys-color-on-secondary-container: 32 20% 24%;
+
+    --md-sys-color-tertiary: 16 34% 42%;
+    --md-sys-color-on-tertiary: 20 56% 95%;
+    --md-sys-color-tertiary-container: 16 30% 88%;
+    --md-sys-color-on-tertiary-container: 16 34% 26%;
+
+    --md-sys-color-error: 6 78% 57%;
+    --md-sys-color-on-error: 355 100% 98%;
+
+    --md-sys-color-success: 146 44% 37%;
+    --md-sys-color-on-success: 144 52% 94%;
+
+    --md-sys-color-info: 202 80% 45%;
+    --md-sys-color-on-info: 201 100% 96%;
+
+    --md-sys-color-warning: 32 100% 52%;
+    --md-sys-color-on-warning: 33 88% 8%;
+
+    --md-sys-color-outline: 27 12% 62%;
+    --md-sys-color-outline-variant: 27 22% 80%;
+
+    --md-sys-color-surface: 24 52% 97%;
+    --md-sys-color-surface-bright: 24 64% 98%;
+    --md-sys-color-surface-dim: 24 24% 92%;
+    --md-sys-color-surface-container-lowest: 24 40% 99%;
+    --md-sys-color-surface-container-low: 24 42% 97%;
+    --md-sys-color-surface-container: 24 34% 95%;
+    --md-sys-color-surface-container-high: 24 24% 92%;
+    --md-sys-color-surface-container-highest: 24 14% 89%;
+    --md-sys-color-surface-variant: 24 26% 86%;
+
+    --md-sys-color-on-surface: 28 23% 18%;
+    --md-sys-color-on-surface-variant: 24 22% 36%;
+    --md-sys-color-inverse-surface: 28 21% 14%;
+    --md-sys-color-inverse-on-surface: 27 32% 94%;
+    --md-sys-color-scrim: 24 23% 6%;
+
+    --md-sys-color-muted: 25 23% 92%;
+    --md-sys-color-on-muted: 27 12% 32%;
+    --md-sys-color-accent: 188 44% 42%;
+    --md-sys-color-on-accent: 185 100% 96%;
+
+    --radius-s: 12px;
+    --radius-m: 16px;
+    --radius-l: 20px;
+    --radius-xl: 28px;
+
+    --md-sys-spacing-xs: 0.4rem;
+    --md-sys-spacing-sm: 0.8rem;
+    --md-sys-spacing-md: 1.2rem;
+    --md-sys-spacing-lg: 1.6rem;
+    --md-sys-spacing-xl: 2.4rem;
+
+    --md-sys-elevation-1: 0px 1px 2px rgba(15, 23, 42, 0.08), 0px 1px 3px rgba(15, 23, 42, 0.08);
+    --md-sys-elevation-2: 0px 4px 6px rgba(15, 23, 42, 0.10), 0px 2px 4px rgba(15, 23, 42, 0.08);
+    --md-sys-elevation-3: 0px 8px 12px rgba(15, 23, 42, 0.14), 0px 3px 5px rgba(15, 23, 42, 0.10);
+    --md-sys-elevation-4: 0px 12px 18px rgba(15, 23, 42, 0.16), 0px 6px 10px rgba(15, 23, 42, 0.10);
+    --md-sys-elevation-5: 0px 20px 32px rgba(15, 23, 42, 0.22), 0px 8px 14px rgba(15, 23, 42, 0.14);
+  }
+
+  .dark {
+    --md-sys-color-primary: 23 76% 70%;
+    --md-sys-color-on-primary: 25 36% 18%;
+    --md-sys-color-primary-container: 23 28% 34%;
+    --md-sys-color-on-primary-container: 23 58% 91%;
+
+    --md-sys-color-secondary: 28 18% 78%;
+    --md-sys-color-on-secondary: 33 18% 26%;
+    --md-sys-color-secondary-container: 30 12% 32%;
+    --md-sys-color-on-secondary-container: 28 22% 88%;
+
+    --md-sys-color-tertiary: 16 30% 78%;
+    --md-sys-color-on-tertiary: 14 20% 18%;
+    --md-sys-color-tertiary-container: 16 16% 30%;
+    --md-sys-color-on-tertiary-container: 16 30% 88%;
+
+    --md-sys-color-error: 4 76% 75%;
+    --md-sys-color-on-error: 8 54% 18%;
+
+    --md-sys-color-success: 143 40% 65%;
+    --md-sys-color-on-success: 142 44% 12%;
+
+    --md-sys-color-info: 203 78% 70%;
+    --md-sys-color-on-info: 204 40% 16%;
+
+    --md-sys-color-warning: 32 100% 65%;
+    --md-sys-color-on-warning: 33 84% 16%;
+
+    --md-sys-color-outline: 27 12% 56%;
+    --md-sys-color-outline-variant: 28 16% 36%;
+
+    --md-sys-color-surface: 26 16% 12%;
+    --md-sys-color-surface-bright: 26 26% 16%;
+    --md-sys-color-surface-dim: 26 18% 8%;
+    --md-sys-color-surface-container-lowest: 27 14% 4%;
+    --md-sys-color-surface-container-low: 26 16% 10%;
+    --md-sys-color-surface-container: 27 16% 14%;
+    --md-sys-color-surface-container-high: 27 20% 20%;
+    --md-sys-color-surface-container-highest: 27 24% 24%;
+    --md-sys-color-surface-variant: 27 18% 30%;
+
+    --md-sys-color-on-surface: 24 32% 92%;
+    --md-sys-color-on-surface-variant: 24 18% 72%;
+    --md-sys-color-inverse-surface: 27 35% 92%;
+    --md-sys-color-inverse-on-surface: 24 16% 20%;
+    --md-sys-color-scrim: 24 23% 4%;
+
+    --md-sys-color-muted: 28 12% 20%;
+    --md-sys-color-on-muted: 30 20% 88%;
+    --md-sys-color-accent: 180 38% 55%;
+    --md-sys-color-on-accent: 182 52% 12%;
+  }
+
+  * {
+    @apply border-border;
+  }
+
+  body {
+    font-family: var(--font-body);
+    background-color: hsl(var(--md-sys-color-surface));
+    color: hsl(var(--md-sys-color-on-surface));
+    text-rendering: optimizeLegibility;
+    -webkit-font-smoothing: antialiased;
+    min-height: 100vh;
+  }
+
+  ::selection {
+    background-color: hsl(var(--md-sys-color-primary) / 0.3);
+  }
 }

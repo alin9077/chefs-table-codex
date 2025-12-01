@@ -1,36 +1,68 @@
-This is a [Next.js](https://nextjs.org) project bootstrapped with [`create-next-app`](https://nextjs.org/docs/app/api-reference/cli/create-next-app).
+## Chef’s Table – Interactive Restaurant Menu Platform
 
-## Getting Started
+Chef’s Table turns static restaurant PDFs into cinematic, Material 3 menus powered by Supabase, Google Gemini, and Replicate SDXL.
 
-First, run the development server:
+### Tech Stack
 
-```bash
-npm run dev
-# or
-yarn dev
-# or
-pnpm dev
-# or
-bun dev
+| Layer | Technology |
+| --- | --- |
+| Framework | Next.js 14 (App Router) + TypeScript |
+| Styling | Tailwind CSS, shadcn UI, Material 3 tokens, Framer Motion |
+| Data/Auth | Supabase (PostgreSQL, Google OAuth, Storage) |
+| AI | Google Gemini 1.5 Flash, Replicate SDXL |
+| DX | @dnd-kit/core, ESLint, npm scripts |
+
+### Prerequisites
+
+- Node.js 18+
+- Supabase project with Google OAuth configured
+- Replicate API token
+- Gemini API key
+
+### Environment Variables
+
+Copy `.env.local.example` → `.env.local` and fill in:
+
+```
+NEXT_PUBLIC_SUPABASE_URL=
+NEXT_PUBLIC_SUPABASE_ANON_KEY=
+SUPABASE_SERVICE_ROLE_KEY=
+GOOGLE_GEMINI_API_KEY=
+REPLICATE_API_TOKEN=
 ```
 
-Open [http://localhost:3000](http://localhost:3000) with your browser to see the result.
+### Setup
 
-You can start editing the page by modifying `app/page.tsx`. The page auto-updates as you edit the file.
+```bash
+npm install
+# push the SQL in supabase/migrations via Supabase CLI or dashboard
+npm run dev
+```
 
-This project uses [`next/font`](https://nextjs.org/docs/app/building-your-application/optimizing/fonts) to automatically optimize and load [Geist](https://vercel.com/font), a new font family for Vercel.
+- Dashboard routes: http://localhost:3000/dashboard
+- Public menus: http://localhost:3000/r/[slug]
 
-## Learn More
+### npm Scripts
 
-To learn more about Next.js, take a look at the following resources:
+| Script | Description |
+| --- | --- |
+| `npm run dev` | Start Next.js dev server |
+| `npm run build` | Production build |
+| `npm run start` | Serve production build |
+| `npm run lint` | ESLint (Next.js config) |
 
-- [Next.js Documentation](https://nextjs.org/docs) - learn about Next.js features and API.
-- [Learn Next.js](https://nextjs.org/learn) - an interactive Next.js tutorial.
+### Features
 
-You can check out [the Next.js GitHub repository](https://github.com/vercel/next.js) - your feedback and contributions are welcome!
+- **Auth & Onboarding** – Supabase Google OAuth, multi-step upload → review → publish wizard.
+- **Menu Ingestion** – Drag/drop uploader, URL ingestion, Gemini-powered extraction with post-processing (dedupe, category inference, price normalization).
+- **Menu Editor** – Inline editing, validation, @dnd-kit reordering, image gallery with manual uploads + Replicate SDXL generations.
+- **Public Experience** – `/r/[slug]` hero section, specialties chips, sticky category filter, animated cards, dish detail bottom sheet, view counter & share links.
 
-## Deploy on Vercel
+### Deployment
 
-The easiest way to deploy your Next.js app is to use the [Vercel Platform](https://vercel.com/new?utm_medium=default-template&filter=next.js&utm_source=create-next-app&utm_campaign=create-next-app-readme) from the creators of Next.js.
+1. Run Supabase migrations (`supabase db push` or execute SQL in dashboard).
+2. Configure all environment variables in Vercel.
+3. `npm run build` to verify locally, then deploy via `vercel deploy`.
+4. `vercel.json` (included) can be extended for headers, rewrites, or image domains if needed (Next.js image domains already configured in `next.config.mjs`).
 
-Check out our [Next.js deployment documentation](https://nextjs.org/docs/app/building-your-application/deploying) for more details.
+Happy cooking! 🍽️

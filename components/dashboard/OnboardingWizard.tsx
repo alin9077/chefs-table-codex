@@ -1,0 +1,244 @@
+"use client";
+
+import { useEffect, useMemo, useState } from "react";
+import { CheckCircle2 } from "lucide-react";
+
+import { PublishStep } from "@/components/dashboard/OnboardingSteps/PublishStep";
+import { ReviewStep } from "@/components/dashboard/OnboardingSteps/ReviewStep";
+import { UploadStep } from "@/components/dashboard/OnboardingSteps/UploadStep";
+import {
+  type OnboardingState,
+  type PublishState,
+  type ReviewState,
+  type UploadState,
+} from "@/components/dashboard/OnboardingSteps/types";
+import { cn } from "@/lib/utils";
+
+type StepId = keyof OnboardingState;
+
+type StepDefinition = {
+  id: StepId;
+  title: string;
+  description: string;
+  validate: (state: OnboardingState) => boolean;
+};
+
+const initialState: OnboardingState = {
+  upload: {
+    method: null,
+    url: "",
+    fileName: null,
+    asset: null,
+    urlValidated: false,
+    extractionStatus: "idle",
+    extractionError: null,
+    extractionMessage: null,
+    extractedItems: [],
+  },
+  review: {
+    restaurantName: "",
+    tagline: "",
+    specialties: [],
+  },
+  publish: {
+    slug: "",
+    isPublic: true,
+    autoShare: true,
+    termsAccepted: false,
+  },
+};
+
+const steps: StepDefinition[] = [
+  {
+    id: "upload",
+    title: "Upload menu",
+    description:
+      "Drop a PDF/image or paste a link so Gemini can parse each dish precisely.",
+    validate: (state) =>
+      !!state.upload.method &&
+      (state.upload.method === "file"
+        ? Boolean(state.upload.asset)
+        : state.upload.urlValidated) &&
+      state.upload.extractionStatus === "success",
+  },
+  {
+    id: "review",
+    title: "Review & edit",
+    description:
+      "Confirm restaurant details, hero copy, and specialties before publishing.",
+    validate: (state) =>
+      state.review.restaurantName.trim().length > 2 &&
+      state.review.tagline.trim().length > 10,
+  },
+  {
+    id: "publish",
+    title: "Publish",
+    description:
+      "Pick a slug, confirm visibility, and push your Material-designed menu live.",
+    validate: (state) =>
+      /^[a-z0-9-]+$/.test(state.publish.slug) && state.publish.termsAccepted,
+  },
+];
+
+const stepComponentMap: Record<
+  StepId,
+  (props: {
+    value: OnboardingState[StepId];
+    state: OnboardingState;
+    onChange: (value: Partial<OnboardingState[StepId]>) => void;
+    onNext: () => void;
+    onBack: () => void;
+    isValid: boolean;
+    isLastStep: boolean;
+    hasCompleted: boolean;
+  }) => JSX.Element
+> = {
+  upload: UploadStep,
+  review: ReviewStep,
+  publish: PublishStep,
+};
+
+export function OnboardingWizard() {
+  const [state, setState] = useState<OnboardingState>(initialState);
+  const [currentIndex, setCurrentIndex] = useState(0);
+  const [hasCompleted, setHasCompleted] = useState(false);
+
+  const currentStep = steps[currentIndex];
+  const StepComponent = stepComponentMap[currentStep.id];
+
+  const isValid = currentStep.validate(state);
+  const progress = ((currentIndex + (isValid ? 1 : 0)) / steps.length) * 100;
+
+  useEffect(() => {
+    if (state.publish.slug.trim().length === 0) {
+      const suggested = slugify(state.review.restaurantName);
+      if (suggested) {
+        setState((prev) => ({
+          ...prev,
+          publish: {
+            ...prev.publish,
+            slug: suggested,
+          },
+        }));
+      }
+    }
+    // only run when restaurant name changes and slug empty
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [state.review.restaurantName]);
+
+  const handleChange = <K extends StepId>(
+    id: K,
+    partial: Partial<OnboardingState[K]>
+  ) => {
+    setState((prev) => ({
+      ...prev,
+      [id]: {
+        ...prev[id],
+        ...partial,
+      },
+    }));
+  };
+
+  const handleNext = () => {
+    if (!isValid) return;
+
+    if (currentIndex === steps.length - 1) {
+      setHasCompleted(true);
+      return;
+    }
+
+    setCurrentIndex((idx) => Math.min(idx + 1, steps.length - 1));
+  };
+
+  const handleBack = () => {
+    setCurrentIndex((idx) => Math.max(idx - 1, 0));
+  };
+
+  return (
+    <section className="rounded-[36px] bg-surface-container p-8 shadow-elevation-3">
+      <header className="mb-10 space-y-4">
+        <p className="text-sm uppercase tracking-[0.4em] text-foreground/60">
+          Onboarding
+        </p>
+        <div className="flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
+          <div>
+            <h2 className="font-display text-3xl text-foreground">
+              {currentStep.title}
+            </h2>
+            <p className="text-sm text-foreground/60">
+              {currentStep.description}
+            </p>
+          </div>
+          <div className="text-sm text-foreground/60">
+            Step {currentIndex + 1} of {steps.length}
+          </div>
+        </div>
+        <div className="h-2 rounded-full bg-surface-container-high">
+          <div
+            className="h-full rounded-full bg-primary transition-all duration-300"
+            style={{ width: `${progress}%` }}
+          />
+        </div>
+        {hasCompleted && (
+          <div className="flex items-center gap-3 rounded-2xl border border-primary/30 bg-primary/10 px-4 py-3 text-sm text-primary">
+            <CheckCircle2 className="h-5 w-5" />
+            Your menu workspace is ready. Head to the editor to begin curation.
+          </div>
+        )}
+      </header>
+
+      <ol className="mb-8 flex flex-col gap-4 md:flex-row">
+        {steps.map((step, index) => (
+          <li
+            key={step.id}
+            className={cn(
+              "flex flex-1 items-center gap-3 rounded-3xl border px-4 py-3 transition",
+              index === currentIndex
+                ? "border-primary/40 bg-primary/5"
+                : "border-outline/50 bg-surface-container-high"
+            )}
+          >
+            <span
+              className={cn(
+                "flex h-8 w-8 items-center justify-center rounded-full text-sm font-semibold",
+                index <= currentIndex
+                  ? "bg-primary text-primary-foreground"
+                  : "bg-outline/30 text-foreground/70"
+              )}
+            >
+              {index + 1}
+            </span>
+            <div className="flex flex-col">
+              <span className="text-sm font-semibold text-foreground">
+                {step.title}
+              </span>
+              <span className="text-xs text-foreground/60">
+                {step.description}
+              </span>
+            </div>
+          </li>
+        ))}
+      </ol>
+
+      <StepComponent
+        value={state[currentStep.id]}
+        state={state}
+        onChange={(partial) => handleChange(currentStep.id, partial)}
+        onNext={handleNext}
+        onBack={handleBack}
+        isValid={isValid}
+        isLastStep={currentIndex === steps.length - 1}
+        hasCompleted={hasCompleted}
+      />
+    </section>
+  );
+}
+
+const slugify = (value: string) =>
+  value
+    .toLowerCase()
+    .trim()
+    .replace(/[^a-z0-9\s-]/g, "")
+    .replace(/\s+/g, "-")
+    .replace(/-+/g, "-");
+
