@@ -53,7 +53,7 @@ const steps: StepDefinition[] = [
     id: "upload",
     title: "Upload menu",
     description:
-      "Drop a PDF/image or paste a link so Gemini can parse each dish precisely.",
+      "Drop a PDF/image or paste a link so our AI can parse each dish precisely.",
     validate: (state) =>
       !!state.upload.method &&
       (state.upload.method === "file"
@@ -74,7 +74,7 @@ const steps: StepDefinition[] = [
     id: "publish",
     title: "Publish",
     description:
-      "Pick a slug, confirm visibility, and push your Material-designed menu live.",
+      "Pick a link, confirm visibility, and push your menu live.",
     validate: (state) =>
       /^[a-z0-9-]+$/.test(state.publish.slug) && state.publish.termsAccepted,
   },
@@ -98,16 +98,61 @@ const stepComponentMap: Record<
   publish: PublishStep,
 };
 
-export function OnboardingWizard() {
+import { SignupBanner } from "@/components/onboarding/SignupBanner";
+import { OnboardingCollapsedBar } from "@/components/dashboard/OnboardingCollapsedBar";
+import { OnboardingModal } from "@/components/dashboard/OnboardingModal";
+
+// Key for local storage persistence
+const ONBOARDING_STORAGE_KEY = "chefs-table-onboarding-state";
+
+export function OnboardingWizard({ hasItems = false }: { hasItems?: boolean }) {
   const [state, setState] = useState<OnboardingState>(initialState);
   const [currentIndex, setCurrentIndex] = useState(0);
   const [hasCompleted, setHasCompleted] = useState(false);
+  // Add initialized state to prevent hydration mismatch
+  const [isInitialized, setIsInitialized] = useState(false);
+  const [isModalOpen, setIsModalOpen] = useState(false);
 
   const currentStep = steps[currentIndex];
   const StepComponent = stepComponentMap[currentStep.id];
 
   const isValid = currentStep.validate(state);
   const progress = ((currentIndex + (isValid ? 1 : 0)) / steps.length) * 100;
+
+  // Load state from local storage on mount
+  useEffect(() => {
+    const savedState = localStorage.getItem(ONBOARDING_STORAGE_KEY);
+    let initialIndex = 0;
+    
+    if (savedState) {
+      try {
+        const parsed = JSON.parse(savedState);
+        // Deep merge or validate could be added here, for now simplistic restore
+        setState(prev => ({ ...prev, ...parsed }));
+        
+        if (parsed.upload?.extractionStatus === "success") {
+           initialIndex = 1;
+        }
+      } catch (e) {
+        console.error("Failed to restore onboarding state", e);
+      }
+    }
+
+    // If we have items, we should skip the upload step if we were going to be on it
+    if (hasItems && initialIndex === 0) {
+      initialIndex = 1;
+    }
+
+    setCurrentIndex(initialIndex);
+    setIsInitialized(true);
+  }, [hasItems]);
+
+  // Save state to local storage whenever it changes
+  useEffect(() => {
+    if (isInitialized) {
+      localStorage.setItem(ONBOARDING_STORAGE_KEY, JSON.stringify(state));
+    }
+  }, [state, isInitialized]);
 
   useEffect(() => {
     if (state.publish.slug.trim().length === 0) {
@@ -144,19 +189,55 @@ export function OnboardingWizard() {
 
     if (currentIndex === steps.length - 1) {
       setHasCompleted(true);
+      setIsModalOpen(false); // Close modal on completion
+      // Clear local storage on completion? Maybe wait until actual publish logic succeeds.
+      // localStorage.removeItem(ONBOARDING_STORAGE_KEY); 
       return;
+    }
+
+    // Pre-fill review state with generated content if available and fields are empty
+    if (currentStep.id === "upload" && state.upload.extractionStatus === "success") {
+      const generatedDesc = state.upload.generatedDescription;
+      const generatedSpecs = state.upload.generatedSpecialties;
+      
+      if (generatedDesc || (generatedSpecs && generatedSpecs.length > 0)) {
+        setState((prev) => ({
+          ...prev,
+          review: {
+            ...prev.review,
+            tagline: !prev.review.tagline && generatedDesc ? generatedDesc : prev.review.tagline,
+            specialties: prev.review.specialties.length === 0 && generatedSpecs ? generatedSpecs : prev.review.specialties,
+          },
+        }));
+      }
     }
 
     setCurrentIndex((idx) => Math.min(idx + 1, steps.length - 1));
   };
 
   const handleBack = () => {
-    setCurrentIndex((idx) => Math.max(idx - 1, 0));
+    // If we have items already, don't allow going back to upload step (index 0)
+    const minIndex = hasItems ? 1 : 0;
+    setCurrentIndex((idx) => Math.max(idx - 1, minIndex));
   };
 
-  return (
-    <section className="rounded-[36px] bg-surface-container p-8 shadow-elevation-3">
+  if (!isInitialized) {
+      return null; // or a skeleton loader
+  }
+
+  // Render content function to reuse between inline and modal views
+  const renderContent = () => (
+    <section className={cn(
+      "bg-surface-container shadow-elevation-3 transition-all",
+      // Only apply rounding/padding if NOT inside the modal (modal handles its own container styles)
+      !isModalOpen && "rounded-[36px] p-8" 
+    )}>
       <header className="mb-10 space-y-4">
+        {state.upload.extractionStatus === "success" && (
+           <div className="mb-6">
+             <SignupBanner />
+           </div>
+        )}
         <p className="text-sm uppercase tracking-[0.4em] text-foreground/60">
           Onboarding
         </p>
@@ -210,10 +291,10 @@ export function OnboardingWizard() {
             </span>
             <div className="flex flex-col">
               <span className="text-sm font-semibold text-foreground">
-                {step.title}
+              {step.title}
               </span>
               <span className="text-xs text-foreground/60">
-                {step.description}
+              {step.description}
               </span>
             </div>
           </li>
@@ -232,6 +313,30 @@ export function OnboardingWizard() {
       />
     </section>
   );
+
+  // If we have items (post-upload phase)
+  if (hasItems) {
+    if (hasCompleted) return null; // Hide everything if completed
+
+    return (
+      <>
+        {/* Collapsed Bar */}
+        <OnboardingCollapsedBar 
+          remainingSteps={steps.length - currentIndex}
+          totalSteps={steps.length}
+          onClick={() => setIsModalOpen(true)}
+        />
+
+        {/* Modal */}
+        <OnboardingModal isOpen={isModalOpen} onClose={() => setIsModalOpen(false)}>
+          {renderContent()}
+        </OnboardingModal>
+      </>
+    );
+  }
+
+  // Default: Upload phase (inline)
+  return renderContent();
 }
 
 const slugify = (value: string) =>
@@ -241,4 +346,3 @@ const slugify = (value: string) =>
     .replace(/[^a-z0-9\s-]/g, "")
     .replace(/\s+/g, "-")
     .replace(/-+/g, "-");
-

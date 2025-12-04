@@ -1,6 +1,7 @@
 "use client";
 
 import { Link2, UploadCloud } from "lucide-react";
+import { useState } from "react";
 
 import { ExtractionError } from "@/components/menu/ExtractionError";
 import { ExtractionProgress } from "@/components/menu/ExtractionProgress";
@@ -32,8 +33,18 @@ export function UploadStep({
   isValid,
   state,
 }: StepComponentProps<UploadState>) {
+  const [showValidation, setShowValidation] = useState(false);
+
   const sourceUrl =
     value.method === "file" ? value.asset?.publicUrl : value.url;
+
+  const handleNext = () => {
+    if (!isValid) {
+      setShowValidation(true);
+      return;
+    }
+    onNext();
+  };
 
   const handleExtraction = async () => {
     if (!sourceUrl) return;
@@ -70,6 +81,8 @@ export function UploadStep({
         extractionStatus: "success",
         extractionMessage: `Identified ${data.items.length} dishes.`,
         extractedItems: data.items,
+        generatedDescription: data.restaurantDescription,
+        generatedSpecialties: data.specialties,
       });
     } catch (error) {
       onChange({
@@ -208,18 +221,25 @@ export function UploadStep({
         </button>
       </div>
 
-      <div className="flex justify-end">
+      <div className="flex flex-col items-end gap-2">
         <button
           type="button"
-          onClick={onNext}
-          disabled={!isValid}
+          onClick={handleNext}
           className={cn(
-            "rounded-full bg-primary px-6 py-3 text-sm font-semibold text-primary-foreground shadow-elevation-2 transition hover:shadow-elevation-3",
-            !isValid && "cursor-not-allowed opacity-60"
+            "rounded-full bg-primary px-6 py-3 text-sm font-semibold text-primary-foreground shadow-elevation-2 transition hover:shadow-elevation-3"
           )}
         >
           Continue
         </button>
+        {showValidation && !isValid && (
+            <p className="text-xs text-destructive">
+                {!value.method ? "Please select an upload method." :
+                 value.method === "url" && !value.urlValidated ? "Please validate your URL." :
+                 value.method === "file" && !value.asset ? "Please upload a file." :
+                 value.extractionStatus !== "success" ? "Please run AI extraction to continue." :
+                 "Please complete the upload step."}
+            </p>
+        )}
       </div>
     </div>
   );

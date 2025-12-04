@@ -19,7 +19,10 @@ You are an expert menu digitizer. Your goal is to extract structured menu data f
     *   **Description**: Extract the full description. If missing, generate a concise 1-sentence description based on the name and category.
     *   **Ingredients**: Extract key ingredients if listed separately or identifiable in the description.
 4.  **Grouping**: Group items strictly by their visual section.
-5.  **Output**: Return ONLY valid JSON matching the schema below. No markdown fences.
+5.  **Restaurant Analysis**:
+    *   **Description**: Analyze the menu's style, cuisine, and tone. Generate a succinct, informative description (max 2 sentences) that reads as if a waiter were describing the restaurant's concept (e.g., "Modern rustic Italian featuring hand-rolled pastas and wood-fired mains.").
+    *   **Specialties**: Identify 3-5 key culinary themes, techniques, or signature ingredients (e.g., "Omakase", "Wood-fired", "Local Seafood").
+6.  **Output**: Return ONLY valid JSON matching the schema below. No markdown fences.
 
 **Schema:**
 {
@@ -31,7 +34,9 @@ You are an expert menu digitizer. Your goal is to extract structured menu data f
       "ingredients": ["Tomato", "Basil"],
       "category": "appetizer" // One of: appetizer, main, dessert, drink, side, other
     }
-  ]
+  ],
+  "restaurantDescription": "Modern rustic Italian...",
+  "specialties": ["Hand-rolled Pasta", "Wood-fired", "Organic Wines"]
 }
 `.trim();
 

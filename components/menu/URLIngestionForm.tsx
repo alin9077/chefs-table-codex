@@ -19,6 +19,8 @@ export function URLIngestionForm({
   const [isSubmitting, setIsSubmitting] = useState(false);
   const [error, setError] = useState<string | null>(null);
 
+  const [showValidation, setShowValidation] = useState(false);
+
   const isValidUrl = useMemo(() => {
     if (!value) return false;
     try {
@@ -30,7 +32,17 @@ export function URLIngestionForm({
   }, [value]);
 
   const handleSubmit = async () => {
-    if (!isValidUrl || !onValidated) return;
+    // If invalid, show validation message and return
+    if (!isValidUrl) {
+      setShowValidation(true);
+      return;
+    }
+    
+    if (!onValidated) return;
+    
+    // Prevent double-submission only for valid requests
+    if (isSubmitting) return;
+
     setIsSubmitting(true);
     setError(null);
     try {
@@ -46,26 +58,30 @@ export function URLIngestionForm({
 
   return (
     <div className="space-y-3">
-      <div className="flex flex-col gap-3 rounded-3xl border border-outline/60 bg-surface-container-high px-4 py-4 sm:flex-row sm:items-center">
+      <div className={cn(
+        "flex flex-col gap-3 rounded-3xl border bg-surface-container-high px-4 py-4 sm:flex-row sm:items-center",
+        showValidation && !isValidUrl ? "border-destructive/60" : "border-outline/60"
+      )}>
         <div className="flex flex-1 items-center gap-3">
           <Globe2 className="h-5 w-5 text-primary" />
           <input
             type="url"
             value={value}
-            onChange={(event) => onChange(event.target.value)}
+            onChange={(event) => {
+                onChange(event.target.value);
+                if (showValidation) setShowValidation(false); // Clear validation on typing
+            }}
             placeholder="https://restaurant.com/menu"
             className="flex-1 bg-transparent text-sm text-foreground outline-none"
           />
         </div>
         <button
           type="button"
-          disabled={!isValidUrl || isSubmitting}
           onClick={handleSubmit}
           className={cn(
             "rounded-full px-5 py-2 text-sm font-semibold text-primary-foreground shadow-elevation-1 transition",
-            isValidUrl
-              ? "bg-primary hover:shadow-elevation-3"
-              : "bg-outline/40 text-foreground/60"
+            isSubmitting && "opacity-70 cursor-wait",
+            !isSubmitting && "bg-primary hover:shadow-elevation-3"
           )}
         >
           {isSubmitting ? (
@@ -78,7 +94,7 @@ export function URLIngestionForm({
           )}
         </button>
       </div>
-      {!isValidUrl && value && (
+      {(showValidation || value) && !isValidUrl && value.length > 0 && (
         <p className="text-xs text-destructive">
           Enter a valid HTTP or HTTPS link.
         </p>

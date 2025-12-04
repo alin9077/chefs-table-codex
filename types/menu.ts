@@ -24,6 +24,8 @@ export const extractedMenuItemSchema = menuItemSchema.extend({
 
 export const menuExtractionSchema = z.object({
   items: z.array(extractedMenuItemSchema),
+  restaurantDescription: z.string().optional(),
+  specialties: z.array(z.string()).optional(),
 });
 
 export type MenuItem = z.infer<typeof menuItemSchema>;

@@ -11,12 +11,16 @@ export type UploadState = {
   extractionError: string | null;
   extractionMessage: string | null;
   extractedItems: MenuItem[];
+  generatedDescription?: string;
+  generatedSpecialties?: string[];
 };
 
 export type ReviewState = {
   restaurantName: string;
   tagline: string;
   specialties: string[];
+  heroImageUrl?: string;
+  heroImageHistory?: string[];
 };
 
 export type PublishState = {
@@ -42,4 +46,3 @@ export type StepComponentProps<T> = {
   isLastStep: boolean;
   hasCompleted: boolean;
 };
-

@@ -8,6 +8,8 @@ import {
 import { cn } from "@/lib/utils";
 
 import "./globals.css";
+import { ThemeProvider } from "@/components/theme-provider";
+import { SiteFooter } from "@/components/site-footer";
 
 const display = PlayfairDisplay({
   subsets: ["latin"],
@@ -40,13 +42,16 @@ export default function RootLayout({
     <html lang="en" suppressHydrationWarning>
       <body
         className={cn(
-          "min-h-screen bg-background text-foreground antialiased",
+          "min-h-screen bg-background text-foreground antialiased flex flex-col",
           display.variable,
           body.variable,
           mono.variable
         )}
       >
-        {children}
+        <ThemeProvider>
+          <div className="flex-1">{children}</div>
+          <SiteFooter />
+        </ThemeProvider>
       </body>
     </html>
   );

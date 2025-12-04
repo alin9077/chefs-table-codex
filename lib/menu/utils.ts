@@ -1,7 +1,16 @@
-import type { MenuItemEntity } from "@/types/menu";
+import type { MenuItemEntity, MenuCategory } from "@/types/menu";
 import type { Database } from "@/types/database";
 
 type MenuItemRow = Database["public"]["Tables"]["menu_items"]["Row"];
+
+export const CATEGORY_ORDER: MenuCategory[] = [
+  "appetizer",
+  "main",
+  "dessert",
+  "drink",
+  "side",
+  "other",
+];
 
 export const mapMenuItemRow = (row: MenuItemRow): MenuItemEntity => ({
   id: row.id,

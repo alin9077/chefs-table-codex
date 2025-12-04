@@ -91,8 +91,10 @@ export function ImageUploader({
         <button
           type="button"
           onClick={() => inputRef.current?.click()}
-          className="inline-flex items-center gap-2 rounded-full border border-outline/50 px-4 py-2 text-sm font-semibold text-foreground hover:border-primary/40"
-          disabled={isUploading}
+          className={cn(
+             "inline-flex items-center gap-2 rounded-full border border-outline/50 px-4 py-2 text-sm font-semibold text-foreground hover:border-primary/40",
+             isUploading && "opacity-70 cursor-wait"
+          )}
         >
           {isUploading ? (
             <Loader2 className="h-4 w-4 animate-spin" />
@@ -104,8 +106,10 @@ export function ImageUploader({
         <button
           type="button"
           onClick={handleGenerate}
-          className="inline-flex items-center gap-2 rounded-full bg-primary px-4 py-2 text-sm font-semibold text-primary-foreground shadow-elevation-2"
-          disabled={isGenerating}
+          className={cn(
+            "inline-flex items-center gap-2 rounded-full bg-primary px-4 py-2 text-sm font-semibold text-primary-foreground shadow-elevation-2",
+            isGenerating && "opacity-70 cursor-wait"
+          )}
         >
           {isGenerating ? (
             <Loader2 className="h-4 w-4 animate-spin" />

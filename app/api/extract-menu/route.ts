@@ -86,7 +86,9 @@ export async function POST(request: Request) {
 
     return NextResponse.json({ 
       success: true, 
-      count: itemsToInsert.length 
+      count: itemsToInsert.length,
+      restaurantDescription: result.restaurantDescription,
+      specialties: result.specialties
     });
 
   } catch (error: any) {

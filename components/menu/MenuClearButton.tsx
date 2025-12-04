@@ -1,8 +1,9 @@
 "use client";
 
 import { Trash2, AlertTriangle } from "lucide-react";
-import { useState } from "react";
+import { useState, useEffect } from "react";
 import { useRouter } from "next/navigation";
+import { createPortal } from "react-dom";
 
 import { BottomSheet } from "@/lib/ui/bottom-sheet";
 import { cn } from "@/lib/utils";
@@ -16,7 +17,12 @@ export function MenuClearButton({ restaurantId, onClear }: MenuClearButtonProps)
   const [openSheet, setOpenSheet] = useState(false);
   const [showConfirmation, setShowConfirmation] = useState(false);
   const [isClearing, setIsClearing] = useState(false);
+  const [mounted, setMounted] = useState(false);
   const router = useRouter();
+
+  useEffect(() => {
+    setMounted(true);
+  }, []);
 
   const handleClear = async () => {
     setIsClearing(true);
@@ -44,7 +50,7 @@ export function MenuClearButton({ restaurantId, onClear }: MenuClearButtonProps)
     }
   };
 
-  return (
+  const content = (
     <>
       <button
         onClick={() => setOpenSheet(true)}
@@ -131,5 +137,12 @@ export function MenuClearButton({ restaurantId, onClear }: MenuClearButtonProps)
       )}
     </>
   );
+
+  if (!mounted) return null;
+
+  const footerActions = document.getElementById("footer-actions");
+  if (!footerActions) return null;
+
+  return createPortal(content, footerActions);
 }
 

@@ -1,5 +1,6 @@
 "use client";
 
+import { useState } from "react";
 import { Check, Link2 } from "lucide-react";
 
 import { cn } from "@/lib/utils";
@@ -18,7 +19,16 @@ export function PublishStep({
   hasCompleted,
   state,
 }: StepComponentProps<PublishState>) {
+  const [showValidation, setShowValidation] = useState(false);
   const slugUrl = value.slug ? `chefs-table.app/r/${value.slug}` : null;
+
+  const handleNext = () => {
+    if (!isValid) {
+      setShowValidation(true);
+      return;
+    }
+    onNext();
+  };
 
   return (
     <div className="space-y-8">
@@ -57,6 +67,11 @@ export function PublishStep({
             className="flex-1 bg-transparent text-sm text-foreground outline-none"
           />
         </div>
+        {showValidation && !/^[a-z0-9-]+$/.test(value.slug) && (
+            <p className="text-xs text-destructive">
+                Link must contain only lowercase letters, numbers, and hyphens.
+            </p>
+        )}
         {slugUrl && (
           <p className="inline-flex items-center gap-2 text-xs text-foreground/60">
             <Link2 className="h-3.5 w-3.5" />
@@ -78,14 +93,20 @@ export function PublishStep({
           onChange={(checked) => onChange({ autoShare: checked })}
           description="Send a branded email when the new menu goes live."
         />
-        <label className="flex items-center gap-3 text-sm text-foreground/70">
+        <label className={cn(
+            "flex items-center gap-3 text-sm transition-colors",
+            showValidation && !value.termsAccepted ? "text-destructive font-medium" : "text-foreground/70"
+        )}>
           <input
             type="checkbox"
             checked={value.termsAccepted}
             onChange={(event) =>
               onChange({ termsAccepted: event.target.checked })
             }
-            className="h-4 w-4 rounded border border-outline/60 accent-primary"
+            className={cn(
+                "h-4 w-4 rounded border accent-primary",
+                showValidation && !value.termsAccepted ? "border-destructive" : "border-outline/60"
+            )}
           />
           I confirm the menu content follows health & labeling guidelines.
         </label>
@@ -116,11 +137,11 @@ export function PublishStep({
         </button>
         <button
           type="button"
-          onClick={onNext}
-          disabled={!isValid}
+          onClick={handleNext}
+          disabled={hasCompleted}
           className={cn(
             "rounded-full bg-primary px-6 py-3 text-sm font-semibold text-primary-foreground shadow-elevation-2 transition hover:shadow-elevation-3",
-            (!isValid || hasCompleted) && "cursor-not-allowed opacity-60"
+            hasCompleted && "cursor-not-allowed opacity-60"
           )}
         >
           {hasCompleted ? "Published" : "Finish setup"}

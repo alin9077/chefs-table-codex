@@ -187,7 +187,7 @@ export function MenuCardEditor({
           disabled={isSaving}
           className={cn(
             "rounded-full bg-primary px-5 py-2 text-sm font-semibold text-primary-foreground shadow-elevation-2 transition hover:shadow-elevation-3",
-            isSaving && "opacity-70"
+            isSaving && "opacity-70 cursor-wait"
           )}
         >
           {isSaving ? "Saving…" : "Save changes"}

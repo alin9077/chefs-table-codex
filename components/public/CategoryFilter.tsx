@@ -1,6 +1,6 @@
 "use client";
 
-import type { MenuCategory, MenuItemEntity } from "@/types/menu";
+import { CATEGORY_ORDER } from "@/lib/menu/utils";
 import { cn } from "@/lib/utils";
 
 type CategoryFilterProps = {
@@ -8,16 +8,6 @@ type CategoryFilterProps = {
   active: MenuCategory | "all";
   onChange: (value: MenuCategory | "all") => void;
 };
-
-const categories: (MenuCategory | "all")[] = [
-  "all",
-  "appetizer",
-  "main",
-  "dessert",
-  "drink",
-  "side",
-  "other",
-];
 
 export function CategoryFilter({
   items,
@@ -40,6 +30,8 @@ export function CategoryFilter({
       other: 0,
     }
   );
+
+  const categories: (MenuCategory | "all")[] = ["all", ...CATEGORY_ORDER];
 
   return (
     <div className="sticky top-4 z-10 flex flex-wrap gap-2 rounded-full bg-surface-container/80 p-2 backdrop-blur">

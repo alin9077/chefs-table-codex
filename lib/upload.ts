@@ -4,6 +4,8 @@ export const SUPPORTED_FILE_TYPES = [
   "image/jpeg",
   "image/png",
   "image/webp",
+  "image/heic",
+  "image/heif",
 ] as const;
 
 export type SupportedFileType = (typeof SUPPORTED_FILE_TYPES)[number];
@@ -22,7 +24,7 @@ export const validateMenuFile = (file: File) => {
   if (!SUPPORTED_FILE_TYPES.includes(file.type as SupportedFileType)) {
     return {
       ok: false,
-      message: "Only PDF, JPG, PNG, or WEBP files are supported.",
+      message: "Only PDF, JPG, PNG, WEBP, or HEIC files are supported.",
     };
   }
 

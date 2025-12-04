@@ -11,9 +11,10 @@ type DishDetailSheetProps = {
   item: MenuItemEntity | null;
   open: boolean;
   onClose: () => void;
+  onPhotoUpload?: (urls: string[]) => void;
 };
 
-export function DishDetailSheet({ item, open, onClose }: DishDetailSheetProps) {
+export function DishDetailSheet({ item, open, onClose, onPhotoUpload }: DishDetailSheetProps) {
   const shareTarget = useMemo(
     () => `${typeof window !== "undefined" ? window.location.href : ""}#${item?.id}`,
     [item]
@@ -39,7 +40,11 @@ export function DishDetailSheet({ item, open, onClose }: DishDetailSheetProps) {
     <BottomSheet open={open && !!item} onClose={onClose}>
       {item && (
         <div className="space-y-4">
-          <ImageCarousel images={item.images ?? []} />
+          <ImageCarousel 
+            images={item.images ?? []} 
+            dishName={item.name}
+            onPhotoUpload={onPhotoUpload}
+          />
           <div className="flex items-start justify-between gap-4">
             <div>
               <h3 className="text-2xl font-semibold text-foreground">

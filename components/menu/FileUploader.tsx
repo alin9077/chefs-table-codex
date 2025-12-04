@@ -84,7 +84,7 @@ export function FileUploader({
 
   const hint = asset
     ? `${asset.fileName} · ${(asset.size / (1024 * 1024)).toFixed(2)}MB`
-    : `PDF, JPG, PNG (${MAX_FILE_SIZE_MB}MB max)`;
+    : `PDF, JPG, PNG, WEBP, HEIC (${MAX_FILE_SIZE_MB}MB max)`;
 
   return (
     <div className="space-y-3">
